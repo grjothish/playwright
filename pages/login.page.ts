@@ -1,20 +1,22 @@
-import { Page,expect } from '@playwright/test';
-import { Locator } from '@playwright/test';
+import { Page, expect } from "@playwright/test";
+import { Locator } from "@playwright/test";
 
-export class loginPage {
-    private page: Page;
-    private signInLayout: Locator;
-    private usernameInput: Locator;
-    private userPasswordInput: Locator;
-    private loginButton: Locator;
+export class LoginPage {
+  private page: Page;
+  private signInLayout: Locator;
+  private usernameInput: Locator;
+  private userPasswordInput: Locator;
+  private loginButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.signInLayout = page.getByTestId('glasscard-sign-in-to-your-account');
-    this.usernameInput = page.getByTestId('email-input')
-    this.userPasswordInput = page.getByPlaceholder('Password')
-    this.loginButton = page.getByRole('button', {name: 'Sign in', exact: true})
-
+    this.signInLayout = page.getByTestId("glasscard-sign-in-to-your-account");
+    this.usernameInput = page.getByTestId("email-input");
+    this.userPasswordInput = page.getByPlaceholder("Password");
+    this.loginButton = page.getByRole("button", {
+      name: "Sign in",
+      exact: true,
+    });
   }
 
   async verifyLoginPageLoaded() {
@@ -22,7 +24,7 @@ export class loginPage {
   }
 
   async navigateToLogin() {
-    await this.page.goto('https://nivian.us/autoluxe/login');
+    await this.page.goto("https://nivian.us/autoluxe/login");
   }
 
   async enterUsername(username: string) {

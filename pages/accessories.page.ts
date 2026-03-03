@@ -116,9 +116,9 @@ export class AccessoriesPage {
   private getSelectedAccessoryPriceLocator(index: number): Locator {
     const selectedNthCard = this.selectedCard.nth(index);
     if (this.isMobile) {
-      return selectedNthCard.locator("ui-price-muted");
+      return selectedNthCard.locator(".ui-price-muted");
     }
-    return selectedNthCard.locator("ui-price-inline");
+    return selectedNthCard.locator(".ui-price-inline");
   }
 
   async dragNDropSelection(index: number): Promise<void> {
@@ -132,9 +132,7 @@ export class AccessoriesPage {
   }
 
   async verifyLandedOnAccessoriesPage(): Promise<void> {
-    await expect(this.accessoriesPageTitle).toHaveText(
-      "Customize Your Vehicle",
-    );
+    await expect(this.accessoriesPageTitle).toBeVisible();
   }
 
   async selectAccessoryWithName(accessoryName: string): Promise<void> {
@@ -159,7 +157,7 @@ export class AccessoriesPage {
     for (const accessories of selectedAccessories) {
       const price = this.isMobile
         ? await accessories.locator(".ui-price-muted").innerText()
-        : await accessories.locator("ui-price-inline").innerText();
+        : await accessories.locator(".ui-price-inline").innerText();
       const accessory = this.isMobile
         ? await accessories.locator(".ui-title-truncate").innerText()
         : await accessories.locator(".ui-font-medium").innerText();

@@ -1,7 +1,9 @@
-import { Page, Locator } from "@playwright/test";
+import { Page, Locator, expect } from "@playwright/test";
+import { VehicleApi } from "../api/vehicle.api";
 
 export class VehicleInventoryPage {
   private readonly page: Page;
+  private readonly vehicleApi: VehicleApi;
 
   private readonly availableCarsTitle: Locator;
   private readonly nextButton: Locator;
@@ -32,8 +34,9 @@ export class VehicleInventoryPage {
   private readonly carDetailsModalMileage: Locator;
   private readonly carDetailsModalCloseButton: Locator;
 
-  constructor(page: Page) {
+  constructor(page: Page, vehicleApi: VehicleApi) {
     this.page = page;
+    this.vehicleApi = vehicleApi;
     this.availableCarsTitle = this.page.getByRole("heading", {
       name: "Available Vehicles",
     });
@@ -96,5 +99,43 @@ export class VehicleInventoryPage {
       .locator("div")
       .filter({ has: specGrid.getByText(label, { exact: true }) })
       .locator(".ui-modal-spec-value");
+  }
+
+  async selectFilter(condition: string): Promise<void> {
+    const years =
+      condition === "New" ? "2025" : ["2024", "2023", "2022", "2021", "2020"];
+    const make = ["Ford", "Honda", "Toyota"];
+    const mileage = "120000";
+    await this.yearDropdownButton.click();
+    await this.yearDropdownButton.selectOption(years);
+    await this.makeDropdownButton.click();
+    await this.makeDropdownButton.selectOption(make);
+    await this.mileageSlider.fill(mileage);
+    await this.conditionDropdown.click();
+    await this.conditionDropdown.selectOption(condition);
+    await this.verifyVehicleCount(years, make, mileage, condition);
+  }
+
+  async verifyVehicleCount(
+    years: string | string[],
+    make: string | string[],
+    maxMileage: string | string[],
+    condition: string | string[],
+  ): Promise<void> {
+    const countMatch = (await this.availableCarsTitle.innerText()).match(
+      /Avaialble Cars \((\d+)\)/,
+    );
+    const countInInventoryPage = countMatch?.[1];
+    const apiResponse = await this.vehicleApi.vehicleFilters({
+      page: 1,
+      limit: 6,
+      minPrice: 0,
+      maxMileage: Number(maxMileage),
+      year: Number(years),
+      make: make,
+      condition: condition,
+    });
+    const countInResponse = apiResponse.meta.total;
+    expect(countInInventoryPage).toEqual(countInResponse);
   }
 }
